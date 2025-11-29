@@ -16,19 +16,26 @@ add_executable(calc src/main.cpp ${SOURCES})
 target_include_directories(calc PRIVATE src)
 target_link_libraries(calc dl)
 
-
-
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/plugins)
 
-file(GLOB PLUGIN_SOURCES "plugins/func*.cpp")
-foreach(plugin_src ${PLUGIN_SOURCES})
-    get_filename_component(plugin_name ${plugin_src} NAME_WE)
-    add_library(${plugin_name} SHARED ${plugin_src})
-    set_target_properties(${plugin_name} PROPERTIES 
+set(UNARY_PLUGINS sin cos ln abs sqrt exp)
+foreach(plugin ${UNARY_PLUGINS})
+    add_library(func${plugin} SHARED plugins/func${plugin}.cpp)
+    set_target_properties(func${plugin} PROPERTIES 
         PREFIX ""
         LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/plugins
     )
-    target_link_libraries(${plugin_name} m)
+    target_link_libraries(func${plugin} m)
+endforeach()
+
+set(BINARY_PLUGINS plus minus mul div pow)
+foreach(plugin ${BINARY_PLUGINS})
+    add_library(operator${plugin} SHARED plugins/operator${plugin}.cpp)
+    set_target_properties(operator${plugin} PROPERTIES 
+        PREFIX ""
+        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/plugins
+    )
+    target_link_libraries(operator${plugin} m)
 endforeach()
 
 include(FetchContent)
@@ -39,6 +46,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+include(GoogleTest)
 enable_testing()
 
 add_executable(tests
@@ -53,4 +61,4 @@ add_executable(tests
 target_include_directories(tests PRIVATE src)
 target_link_libraries(tests gtest gtest_main dl)
 
-include(GoogleTest)
+gtest_discover_tests(tests)

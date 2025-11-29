@@ -8,11 +8,9 @@ main.cpp, Calculator, ExpressionParser, Evaluator,  PluginManager
 - Evaluator - выполняет вычисления
 - PluginManager - динамически подгружает функции из .so и .dll
 
-Для парсинга строки используется алгоритм  [Shunting-Yard](https://itdranik.com/en/math-expressions-shunting-yard-algorithm-en/)
+Динамические библиотеки поддерживаются на Unix (через dlopen) и Windows (через LoadLibrary)
 
-Доп. источники: 
-- [ilssaf](https://github.com/ilssaf/calculator)
-
+Для парсинга строки используется алгоритм  [Shunting-Yard][DIY Programming Language #1: The Shunting Yard Algorithm - YouTube](https://www.youtube.com/watch?v=unh6aK8WMwM))
 ## Сборка
 
 ```bash

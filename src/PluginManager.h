@@ -10,6 +10,7 @@ namespace calculator {
 
 class SharedLibrary;
 typedef std::function<double(double)> MathFunc;
+typedef std::function<double(double, double)> BinaryFunc; 
 
 class PluginManager {
 public:
@@ -23,12 +24,17 @@ public:
     PluginManager& operator=(PluginManager &&) = delete;
 
     bool load(const std::string& dirPath);
-    bool hasFunction(const std::string& name) const;
-    double call(const std::string& name, double arg);
+
+    bool hasUnaryFunction(const std::string& name) const;
+    bool hasBinaryFunction(const std::string& name) const;
+    double callUnary(const std::string& name, double arg);
+    double callBinary(const std::string& name, double a, double b);
 
 private:
     std::vector<std::unique_ptr<SharedLibrary>> libraries;
-    std::map<std::string, MathFunc> functions;
+    
+    std::map<std::string, MathFunc> unaryFunctions;
+    std::map<std::string, BinaryFunc> binaryFunctions;
 };
 
 }

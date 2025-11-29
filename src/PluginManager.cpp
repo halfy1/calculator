@@ -29,8 +29,11 @@ bool PluginManager::load(const std::string& dirPath) {
         std::string filename = findData.cFileName;
         try {
             auto lib = std::make_unique<SharedLibrary>(dirPath + "\\" + filename);
-            functions[lib->getName()] = lib->getFunc();
-            // std::cout << "Loaded: " << lib->getName() << "\n";
+            if (lib->getType() == FunctionType::UNARY) {
+                unaryFunctions[lib->getName()] = lib->getUnaryFunc();
+            } else if (lib->getType() == FunctionType::BINARY) {
+                binaryFunctions[lib->getName()] = lib->getBinaryFunc();
+            }
             libraries.push_back(std::move(lib));
             loaded++;
         } catch (const std::exception& e) {
@@ -49,8 +52,11 @@ bool PluginManager::load(const std::string& dirPath) {
         if (filename.find(".so") != std::string::npos) {
             try {
                 auto lib = std::make_unique<SharedLibrary>(dirPath + "/" + filename);
-                functions[lib->getName()] = lib->getFunc();
-                // std::cout << "Loaded: " << lib->getName() << "\n";
+                if (lib->getType() == FunctionType::UNARY) {
+                    unaryFunctions[lib->getName()] = lib->getUnaryFunc();
+                } else if (lib->getType() == FunctionType::BINARY) {
+                    binaryFunctions[lib->getName()] = lib->getBinaryFunc();
+                }
                 libraries.push_back(std::move(lib));
                 loaded++;
             } catch (const std::exception& e) {
@@ -58,23 +64,34 @@ bool PluginManager::load(const std::string& dirPath) {
             }
         }
     }
-    
     closedir(dir);
 #endif
 
     return loaded > 0;
 }
 
-bool PluginManager::hasFunction(const std::string& name) const {
-    return functions.find(name) != functions.end();
+bool PluginManager::hasUnaryFunction(const std::string& name) const {
+    return unaryFunctions.find(name) != unaryFunctions.end();
 }
 
-double PluginManager::call(const std::string& name, double arg) {
-    auto it = functions.find(name);
-    if (it == functions.end()) {
+bool PluginManager::hasBinaryFunction(const std::string& name) const {
+    return binaryFunctions.find(name) != binaryFunctions.end();
+}
+
+double PluginManager::callUnary(const std::string& name, double arg) {
+    auto it = unaryFunctions.find(name);
+    if (it == unaryFunctions.end()) {
         throw std::runtime_error("Unknown function: " + name);
     }
     return it->second(arg);
+}
+
+double PluginManager::callBinary(const std::string& name, double a, double b) {
+    auto it = binaryFunctions.find(name);
+    if (it == binaryFunctions.end()) {
+        throw std::runtime_error("Unknown operator: " + name);
+    }
+    return it->second(a, b);
 }
 
 }
