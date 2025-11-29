@@ -9,4 +9,5 @@
 extern "C" {
     EXPORT double execute(double x) { return std::exp(x); }
     EXPORT const char* getName() { return "exp"; }
+    EXPORT int getArity() { return 1; }
 }

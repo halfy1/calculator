@@ -7,6 +7,7 @@
 #endif
 
 extern "C" {
-    EXPORT double execute(double x) { return std::sin(x * 3.14159265359 / 180.0); }
+    EXPORT double execute(double x) { return std::sin(x * M_PI / 180.0); }
     EXPORT const char* getName() { return "sin"; }
+    EXPORT int getArity() { return 1; }
 }

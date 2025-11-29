@@ -13,4 +13,5 @@ extern "C" {
         return std::sqrt(x);
     }
     EXPORT const char* getName() { return "sqrt"; }
+    EXPORT int getArity() { return 1; }
 }

@@ -13,24 +13,39 @@ TEST_F(PluginManagerTest, LoadPlugins) {
     EXPECT_TRUE(pluginMgr.load("./plugins"));
 }
 
-TEST_F(PluginManagerTest, HasFunction) {
+TEST_F(PluginManagerTest, HasUnaryFunction) {
     pluginMgr.load("./plugins");
-    EXPECT_TRUE(pluginMgr.hasFunction("sin"));
-    EXPECT_TRUE(pluginMgr.hasFunction("cos"));
-    EXPECT_TRUE(pluginMgr.hasFunction("sqrt"));
-    EXPECT_TRUE(pluginMgr.hasFunction("ln"));
-    EXPECT_FALSE(pluginMgr.hasFunction("unknown"));
+    EXPECT_TRUE(pluginMgr.hasUnaryFunction("sin"));
+    EXPECT_TRUE(pluginMgr.hasUnaryFunction("cos"));
+    EXPECT_TRUE(pluginMgr.hasUnaryFunction("sqrt"));
+    EXPECT_TRUE(pluginMgr.hasUnaryFunction("ln"));
+    EXPECT_FALSE(pluginMgr.hasUnaryFunction("unknown"));
 }
 
-TEST_F(PluginManagerTest, CallFunction) {
+TEST_F(PluginManagerTest, HasBinaryFunction) {
     pluginMgr.load("./plugins");
-    EXPECT_NEAR(pluginMgr.call("sqrt", 16.0), 4.0, 0.01);
-    EXPECT_NEAR(pluginMgr.call("abs", -5.0), 5.0, 0.01);
+    EXPECT_TRUE(pluginMgr.hasBinaryFunction("+"));
+    EXPECT_TRUE(pluginMgr.hasBinaryFunction("-"));
+    EXPECT_TRUE(pluginMgr.hasBinaryFunction("*"));
+    EXPECT_TRUE(pluginMgr.hasBinaryFunction("/"));
+    EXPECT_TRUE(pluginMgr.hasBinaryFunction("^"));
+}
+
+TEST_F(PluginManagerTest, CallUnaryFunction) {
+    pluginMgr.load("./plugins");
+    EXPECT_NEAR(pluginMgr.callUnary("sqrt", 16.0), 4.0, 0.01);
+    EXPECT_NEAR(pluginMgr.callUnary("abs", -5.0), 5.0, 0.01);
+}
+
+TEST_F(PluginManagerTest, CallBinaryFunction) {
+    pluginMgr.load("./plugins");
+    EXPECT_NEAR(pluginMgr.callBinary("+", 10.0, 20.0), 30.0, 0.01);
+    EXPECT_NEAR(pluginMgr.callBinary("*", 5.0, 4.0), 20.0, 0.01);
 }
 
 TEST_F(PluginManagerTest, CallUnknownFunction) {
     pluginMgr.load("./plugins");
-    EXPECT_THROW(pluginMgr.call("unknown", 10.0), std::runtime_error);
+    EXPECT_THROW(pluginMgr.callUnary("unknown", 10.0), std::runtime_error);
 }
 
 TEST_F(PluginManagerTest, LoadNonExistentDirectory) {

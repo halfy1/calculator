@@ -7,6 +7,12 @@
 namespace calculator {
 
 typedef std::function<double(double)> MathFunc;
+typedef std::function<double(double, double)> BinaryFunc;
+
+enum class FunctionType {
+    UNARY = 1,
+    BINARY = 2
+};
 
 class SharedLibrary {
 public:
@@ -20,12 +26,18 @@ public:
     SharedLibrary& operator=(SharedLibrary&& other) noexcept;
 
     std::string getName() const { return name; }
-    MathFunc getFunc() const { return func; }
+
+    MathFunc getUnaryFunc() const { return unaryFunc; }
+    BinaryFunc getBinaryFunc() const { return binaryFunc; }
+    FunctionType getType() const { return type; }
 
 private:
     void* handle;
     std::string name;
-    MathFunc func;
+
+    MathFunc unaryFunc;
+    BinaryFunc binaryFunc;
+    FunctionType type;
 
     void load(const std::string& path);
 };
